@@ -6,3 +6,4 @@ pkg/
 *.node
 graphify-out/
 wasm/
+.claude/skills/
