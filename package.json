@@ -84,11 +84,11 @@
     "prepare": "bash .githooks/install.sh"
   },
   "devDependencies": {
-    "@commitlint/cli": "^21.2.4",
-    "@commitlint/config-conventional": "^21.2.4",
-    "@napi-rs/cli": "^3.11.1",
-    "ava": "8.5.0",
-    "fallow": "^3.48.0"
+    "@commitlint/cli": "^21.3.0",
+    "@commitlint/config-conventional": "^21.3.0",
+    "@napi-rs/cli": "^3.12.0",
+    "ava": "8.6.0",
+    "fallow": "^3.56.0"
   },
   "ava": {
     "files": [
