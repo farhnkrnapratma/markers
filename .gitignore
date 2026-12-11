@@ -7,3 +7,4 @@ pkg/
 graphify-out/
 wasm/
 .claude/skills/
+.agents/skills/
