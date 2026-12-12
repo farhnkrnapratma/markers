@@ -15,6 +15,10 @@ CI runs on CircleCI (`.circleci/config.yml`): `reuse lint`, format/lint, tests, 
 
 Rust integration tests live in `src/specs/` (compiled only under `cfg(test)`) instead of `tests/`, because `cargo llvm-cov` counts a line as covered only when a single test binary executes it; keep new Rust tests in that single binary.
 
+## Tasks
+
+Common tasks live in `run.toml` and run with [`run`](https://github.com/farhnkrnapratma/easyutils) from easyutils: `run --list` shows them (for example `run check`, `run test`, `run fmt`). Each target wraps the matching `package.json` script or tool command, so the underlying command still works on its own.
+
 ## graphify
 
 This project has a knowledge graph at graphify-out/ with god nodes, community structure, and cross-file relationships.
