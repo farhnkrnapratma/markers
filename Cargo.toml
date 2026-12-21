@@ -64,3 +64,6 @@ pretty_assertions = "1.4"
 [[bench]]
 name = "conversion"
 harness = false
+
+[lints.clippy]
+format_push_string = "warn"

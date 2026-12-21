@@ -1,3 +1,5 @@
+use std::fmt::Write;
+
 use scraper::ElementRef;
 
 use crate::handlers::inline::ImageHandler;
@@ -57,7 +59,7 @@ impl TagHandler for FigureHandler {
 
         let mut result = format!("\n\n{}", image_md.trim());
         if !caption.is_empty() {
-            result.push_str(&format!("\n*{}*", caption));
+            write!(result, "\n*{}*", caption).unwrap();
         }
         result.push_str("\n\n");
         result
