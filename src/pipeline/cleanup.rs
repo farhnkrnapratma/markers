@@ -1,3 +1,5 @@
+use std::fmt::Write;
+
 use once_cell::sync::Lazy;
 use regex::Regex;
 use rustc_hash::FxHashMap;
@@ -77,8 +79,8 @@ fn inline_links_to_references(markdown: &str) -> String {
 
     for (num, url, title) in references {
         match title {
-            Some(t) => output.push_str(&format!("[{}]: {} \"{}\"\n", num, url, t)),
-            None => output.push_str(&format!("[{}]: {}\n", num, url)),
+            Some(t) => writeln!(output, "[{}]: {} \"{}\"", num, url, t).unwrap(),
+            None => writeln!(output, "[{}]: {}", num, url).unwrap(),
         }
     }
 

@@ -1,3 +1,5 @@
+use std::fmt::Write;
+
 use scraper::ElementRef;
 
 use crate::handlers::{RenderContext, TagHandler};
@@ -35,13 +37,13 @@ impl TagHandler for DetailsHandler {
 
         let mut result = String::from("\n\n");
         if !summary.is_empty() {
-            result.push_str(&format!("> **{}**\n>\n", summary));
+            writeln!(result, "> **{}**\n>", summary).unwrap();
         }
         for line in content.lines() {
             if line.is_empty() {
                 result.push_str(">\n");
             } else {
-                result.push_str(&format!("> {}\n", line));
+                writeln!(result, "> {}", line).unwrap();
             }
         }
         result.push('\n');
