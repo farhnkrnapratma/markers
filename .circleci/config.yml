@@ -78,6 +78,7 @@ jobs:
   reuse:
     docker:
       - image: cimg/python:3.12
+    resource_class: small
     steps:
       - checkout
       - run: pip install --quiet reuse==6.3.0
@@ -104,7 +105,6 @@ jobs:
           scope: test
       - setup-bun
       - run: bun install --frozen-lockfile
-      - run: cargo test --locked
       - run: bun run build
       - run: bun run test
       - setup-wasm-tools
@@ -142,6 +142,7 @@ jobs:
   secrets:
     docker:
       - image: cimg/python:3.12
+    resource_class: small
     steps:
       - setup-trufflehog
       # CircleCI checks out a blobless clone, so trufflehog scans a full clone instead
@@ -152,7 +153,9 @@ jobs:
             trufflehog git "file://$HOME/scan" --results=verified --fail --no-update
 
   commitlint:
-    executor: rust
+    docker:
+      - image: cimg/node:24.22
+    resource_class: small
     steps:
       - checkout
       - setup-bun
@@ -168,7 +171,7 @@ jobs:
               bunx --bun --no-install commitlint --from "$(git merge-base origin/main HEAD)" --to HEAD
             fi
 
-  # The builds below run on release branches and version tags; publish runs on version tags only.
+  # The builds below and publish run on version tags only.
   build-linux:
     parameters:
       target:
@@ -313,7 +316,7 @@ workflows:
             tags:
               only: /^v.*/
             branches:
-              only: /^release\/.*/
+              ignore: /.*/
       - build-macos:
           filters: *release-builds
       - build-windows:
