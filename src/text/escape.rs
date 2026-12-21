@@ -1,3 +1,5 @@
+use std::fmt::Write;
+
 pub fn escape_link_title(text: &str) -> String {
     let mut result = String::with_capacity(text.len());
     for c in text.chars() {
@@ -55,7 +57,7 @@ pub fn escape_link_destination(url: &str) -> String {
             '<' => result.push_str("%3C"),
             '>' => result.push_str("%3E"),
             '\\' => result.push_str("%5C"),
-            c if c.is_ascii_control() => result.push_str(&format!("%{:02X}", c as u32)),
+            c if c.is_ascii_control() => write!(result, "%{:02X}", c as u32).unwrap(),
             _ => result.push(c),
         }
     }

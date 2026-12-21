@@ -1,3 +1,5 @@
+use std::fmt::Write;
+
 use scraper::ElementRef;
 
 use crate::handlers::{RenderContext, TagHandler};
@@ -102,7 +104,7 @@ impl TagHandler for TableHandler {
             }
             for col_idx in row.len()..col_count {
                 let width = col_widths.get(col_idx).copied().unwrap_or(3);
-                result.push_str(&format!(" {:width$} |", "", width = width));
+                write!(result, " {:width$} |", "", width = width).unwrap();
             }
             result.push('\n');
 
@@ -133,7 +135,7 @@ impl TagHandler for TableHandler {
         }
 
         if let Some(cap) = caption {
-            result.push_str(&format!("\n*{}*", cap));
+            write!(result, "\n*{}*", cap).unwrap();
         }
 
         result.push('\n');
@@ -387,11 +389,11 @@ mod tests {
     fn test_table_wide_100_columns() {
         let mut html = String::from("<table><tr>");
         for i in 0..100 {
-            html.push_str(&format!("<th>H{}</th>", i));
+            write!(html, "<th>H{}</th>", i).unwrap();
         }
         html.push_str("</tr><tr>");
         for i in 0..100 {
-            html.push_str(&format!("<td>D{}</td>", i));
+            write!(html, "<td>D{}</td>", i).unwrap();
         }
         html.push_str("</tr></table>");
 
