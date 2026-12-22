@@ -15,7 +15,7 @@ exclude = [
   "/.claude",
   "/.github",
   "/.githooks",
-  "/commitlint.config.js",
+  "/commitlint.config.ts",
   "/artifacts",
   "/bun.lock",
   "/examples/*.js",
