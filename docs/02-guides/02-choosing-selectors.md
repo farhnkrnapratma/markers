@@ -23,20 +23,18 @@ convert('<nav><ul><li><a href="/a">A</a></li></ul></nav><p>m</p>', { includeSele
 // "- [A](/a)\n\nm"
 ```
 
-It works on the element itself, not on things inside an excluded element. When an element is dropped, so is everything inside it, even a part that matches an include selector:
+It also reaches inside an excluded element: the matching part is kept, as its own block, and the rest of the region is still dropped:
 
 ```ts
-convert('<footer><p class="keep">K</p></footer><p>main</p>', {
+convert('<footer><p>(c) 2026</p><p class="keep">K</p></footer><p>main</p>', {
   excludeSelectors: ["footer"],
   includeSelectors: [".keep"],
 });
-// "main": the footer is dropped, .keep with it
+// "K\n\nmain"
 ```
-
-To keep part of a region, exclude the parts you do not want rather than the whole region, for example `footer > :not(.keep)`.
 
 ## Tips
 
 - Prefer stable hooks: landmark elements (`header`, `footer`, `aside`), roles (`[role=banner]`) and ids, rather than generated class names.
 - Selectors are checked before conversion. An invalid one throws, naming it: `invalid exclude selector "p[": Unexpected EOL` ([Errors and limits](../03-reference/05-errors-and-limits.md)).
-- Structural pseudo-classes work (`:first-child`, `:nth-child()`, `:not()`, `:is()`, `:has()`). Pseudo-classes that depend on a browser, such as `:hover`, `:focus` or `:visited`, are rejected as invalid selectors.
+- Structural pseudo-classes work (`:first-child`, `:nth-child()`, `:not()`, `:is()`, `:has()`). Pseudo-classes that need a live page, such as `:hover`, `:focus` or `:visited`, are rejected with `unsupported exclude selector "a:hover": …`.

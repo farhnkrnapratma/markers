@@ -17,7 +17,7 @@ Every example below is the output of `convert` with the default options.
 | `<table>` | A GFM table with padded columns; `align` sets the alignment row (`--:`), `|` in cells is escaped; without `<thead>`, the first row is the header |
 | `<dl>`, `<dt>`, `<dd>` | `Term` on one line, `: Definition` on the next |
 | `<details>`, `<summary>` | A blockquote whose first line is the summary in bold: `> **More**` |
-| `<figure>`, `<figcaption>` | The figure's content, then the caption in italics: `![A](a.png)` and `*Caption*` |
+| `<figure>`, `<figcaption>` | The figure's image, then the caption in italics: `![A](a.png)` and `*Caption*`. A figure without an image keeps its content and caption as plain blocks |
 
 ## Inline
 
@@ -46,4 +46,7 @@ Every example below is the output of `convert` with the default options.
 
 - Whitespace collapses to single spaces outside `<pre>`, and leading and trailing whitespace is trimmed.
 - Entities are decoded: `&amp;` becomes `&`, `&copy;` becomes `©`, `&nbsp;` becomes a space.
-- `[`, `]`, `\` and a `<` that would start a tag are escaped. Other Markdown punctuation is not ([Limitations](../04-topics/01-limitations.md#text-is-not-escaped)).
+- Punctuation is escaped only where it would change the Markdown, so the text stays clean:
+  - always `[`, `]`, `` ` `` and `~`, a `<` that would start a tag, a `\` before punctuation, and an `&` that would start an entity;
+  - at the start of a line, a heading `#`, a `>`, a bullet `-`/`+`/`*` followed by a space, a number followed by `.` or `)` and a space, and a line of `---`, `***`, `___` or `=`;
+  - `*` and `_` only when the text has two of them that could pair up as emphasis. `snake_case`, `a*b` and `5 * 3` are left alone.

@@ -1,6 +1,7 @@
 use scraper::ElementRef;
 
 use crate::handlers::{RenderContext, TagHandler};
+use crate::text::whitespace::keep_edge_spaces;
 
 #[derive(Debug, Clone, Copy)]
 pub struct WrapHandler {
@@ -38,12 +39,18 @@ impl TagHandler for WrapHandler {
     }
 
     fn render(&self, element: ElementRef, cx: &RenderContext) -> String {
-        let content = cx.children(element);
-        let content = content.trim();
-        if content.is_empty() {
-            return String::new();
+        let raw = cx.children(element);
+        let content = raw.trim();
+        let wrapped = if content.is_empty() {
+            String::new()
+        } else {
+            format!("{}{}{}", self.open, content, self.close)
+        };
+        if self.open.starts_with('\n') {
+            wrapped
+        } else {
+            keep_edge_spaces(&raw, &wrapped)
         }
-        format!("{}{}{}", self.open, content, self.close)
     }
 }
 
