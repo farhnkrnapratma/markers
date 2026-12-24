@@ -1,13 +1,48 @@
 # Rust API
 
-The full reference is on [docs.rs](https://docs.rs/markers).
+The public items of the `markers` crate. The full rustdoc is on [docs.rs/markers](https://docs.rs/markers).
 
-| Item | Is |
+## Functions
+
+| Item | Returns | Description |
+| --- | --- | --- |
+| `convert(html: &str)` | `String` | Converts with the default options. Cannot fail |
+| `convert_with_options(html: &str, options: &ConversionOptions)` | `Result<String, String>` | Converts with options. `Err` holds the message for an invalid selector or `base_url` |
+
+## `ConversionOptions`
+
+`Default`, `Clone`, `Debug`. Every field is public and has a builder method of the same name on `ConversionOptions::new()`.
+
+| Field | Type | Default | Description |
+| --- | --- | --- | --- |
+| `heading_style` | `HeadingStyle` | `Atx` | [`headingStyle`](02-options.md#headingstyle) |
+| `link_style` | `LinkStyle` | `Inline` | [`linkStyle`](02-options.md#linkstyle) |
+| `code_fence` | `char` | `` '`' `` | [`codeFence`](02-options.md#codefence); not checked in Rust |
+| `bullet_marker` | `char` | `'-'` | [`bulletMarker`](02-options.md#bulletmarker); not checked in Rust |
+| `base_url` | `Option<String>` | `None` | [`baseUrl`](02-options.md#baseurl) |
+| `exclude_selectors` | `Vec<String>` | empty | [`excludeSelectors`](02-options.md#excludeselectors) |
+| `include_selectors` | `Vec<String>` | empty | [`includeSelectors`](02-options.md#includeselectors) |
+
+## Enums
+
+| Enum | Variants |
 | --- | --- |
-| `convert(html: &str) -> String` | Converts with the default options |
-| `convert_with_options(html: &str, options: &ConversionOptions) -> Result<String, String>` | Converts with options; `Err` holds the message for an invalid selector |
-| `ConversionOptions` | `heading_style`, `link_style`, `code_fence: char`, `bullet_marker: char`, `base_url: Option<String>`, `exclude_selectors: Vec<String>`, `include_selectors: Vec<String>`; `Default`, `Clone`, and a builder method per field from `ConversionOptions::new()` |
 | `HeadingStyle` | `Atx` (default), `Setext` |
 | `LinkStyle` | `Inline` (default), `Referenced` |
 
-See [Rust](../02-guides/04-rust.md) for an example, and [Options](02-options.md) for what each field does.
+## Crate features
+
+| Feature | Default | Builds |
+| --- | --- | --- |
+| `napi` | off | The Node.js addon |
+| `wasm` | off | The WebAssembly bindings |
+
+Edition 2024, Rust 1.85 or newer.
+
+## See also
+
+- [Use the Rust crate](../02-guides/06-use-the-rust-crate.md)
+
+---
+
+← [HTML elements](03-html-elements.md) · [Index](../README.md) · [Errors and limits](05-errors-and-limits.md) →

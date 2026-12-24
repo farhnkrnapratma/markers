@@ -1,13 +1,23 @@
 # Installation
 
-## npm
+Install markers for Node.js, Bun, browsers or Rust, and check that it works. This takes a minute.
+
+## Prerequisites
+
+- **JavaScript:** Node.js 14 or newer, or Bun. Guides that fetch pages need Node.js 18, for the built-in `fetch`. A browser build needs a bundler that honours the `browser` export condition (Vite, webpack, esbuild, Bun).
+- **Rust:** Rust 1.85 or newer (the crate uses the 2024 edition).
+
+markers is an alpha, and its API may change before 1.0. Pin the exact version, as below.
+
+## Node.js and Bun
 
 ```sh
-npm install @farhnkrnapratma/markers   # or: bun add, pnpm add
+npm install @farhnkrnapratma/markers@0.1.0-alpha.1
 ```
 
-- **Node.js and Bun** load a prebuilt native addon, installed as an optional dependency for your platform. Nothing is compiled on install.
-- **Browsers and Workers** load WebAssembly (610 KB gzip) through the package's `browser` export condition, or on demand from `/lazy` ([Browsers and Workers](../02-guides/03-browsers-and-workers.md)).
+With Bun, use `bun add @farhnkrnapratma/markers@0.1.0-alpha.1`. pnpm and Yarn work the same way.
+
+The package loads a prebuilt native addon for your platform, installed as an optional dependency. Nothing is compiled during the install.
 
 | OS | Architectures |
 | --- | --- |
@@ -15,14 +25,52 @@ npm install @farhnkrnapratma/markers   # or: bun add, pnpm add
 | macOS | arm64, x64 |
 | Windows | x64, arm64, ia32 |
 
-The package includes TypeScript types.
+In browsers and Workers, the same package loads WebAssembly instead ([Use markers in a browser](../02-guides/03-use-markers-in-a-browser.md)). TypeScript types are included.
+
+### Check the installation
+
+Run this in the folder where you installed the package:
+
+```sh
+node -e 'const { convert } = require("@farhnkrnapratma/markers"); console.log(convert("<h1>Hello</h1>"))'
+```
+
+Output:
+
+```text
+# Hello
+```
+
+With Bun:
+
+```sh
+bun -e 'import { convert } from "@farhnkrnapratma/markers"; console.log(convert("<h1>Hello</h1>"))'
+```
+
+Output:
+
+```text
+# Hello
+```
 
 ## Rust
 
 ```sh
-cargo add markers
+cargo add markers@0.1.0-alpha.1
 ```
 
-## Versions
+This adds `markers = "0.1.0-alpha.1"` to your `Cargo.toml`. The crate has no required features; its `napi` and `wasm` features only build the JavaScript bindings. [Convert your first page in Rust](03-convert-your-first-page-in-rust.md) shows a complete program.
 
-markers is an alpha, and the API may change before 1.0, so pin an exact version. The npm package was called `markers` before 1.0.0-alpha4; it is now `@farhnkrnapratma/markers`, and versions restarted at 0.1.0-alpha.5.
+## Troubleshooting
+
+- **`Cannot find module '@farhnkrnapratma/markers'`:** run the check in the folder that contains `node_modules`, or install the package there.
+- **`Cannot find native binding`:** the optional dependency for your platform was not installed, for example because of `--omit=optional` or a lock file made on another OS. Reinstall without that flag, or use the WebAssembly build ([Use the WebAssembly build in Node.js](../02-guides/05-use-the-webassembly-build-in-nodejs.md)).
+
+## Next steps
+
+- [Convert your first page](02-convert-your-first-page.md) in Node.js or Bun.
+- [Convert your first page in Rust](03-convert-your-first-page-in-rust.md).
+
+---
+
+[Index](../README.md) · [Convert your first page](02-convert-your-first-page.md) →
