@@ -32,13 +32,13 @@ convert('<a href="/docs">docs</a> <img src="logo.png" alt="logo">', { baseUrl: "
 // "[docs](https://example.com/docs) ![logo](https://example.com/blog/logo.png)"
 ```
 
-The join is a simple one: `..` and `.` segments are kept as written, and a `#fragment` or `?query` replaces the base's trailing slash. Pass the page's final URL, after redirects, as in the example above. See [Limitations](../04-topics/01-limitations.md#relative-urls).
+URLs are resolved as browsers do (RFC 3986): `../a` against `https://example.com/blog/post/` gives `https://example.com/blog/a`, `#f` gives `https://example.com/blog/post/#f`, and `//cdn.example/x` takes the base's scheme. `baseUrl` must be an absolute URL such as `https://example.com/`; anything else throws. Pass the page's final URL, after redirects, as in the example above.
 
 ## Preparing pages for LLMs
 
 - Convert only the main content when you can: `excludeSelectors: ["header", "footer", "aside", ".cookie-banner"]` removes most chrome.
 - `linkStyle: "referenced"` moves URLs to the end, so the text reads without them and a repeated URL is written once.
-- Markdown punctuation in text is not escaped, so a paragraph that starts with `# ` or `1. ` reads as a heading or a list ([Limitations](../04-topics/01-limitations.md#text-is-not-escaped)). That is harmless for LLM input, but matters if you render the Markdown again.
+- Text stays readable: punctuation is escaped only where it would change the Markdown, such as `# ` or `1. ` at the start of a paragraph or a pair of `*` that would make emphasis. `snake_case`, `a*b` and `C:\path` are written as they are ([HTML elements](../03-reference/03-elements.md#text)).
 
 ## Off the main thread
 

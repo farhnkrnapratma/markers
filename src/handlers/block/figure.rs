@@ -54,7 +54,13 @@ impl TagHandler for FigureHandler {
         }
 
         if image_md.is_empty() {
-            return String::new();
+            // A figure can hold a quote, code or table instead of an image: keep it as plain blocks.
+            let content = cx.children(element);
+            return if content.trim().is_empty() {
+                String::new()
+            } else {
+                format!("\n\n{}\n\n", content.trim())
+            };
         }
 
         let mut result = format!("\n\n{}", image_md.trim());

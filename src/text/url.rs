@@ -13,38 +13,92 @@ pub fn has_unsafe_scheme(url: &str) -> bool {
         || head.starts_with("blob:")
 }
 
+/// Splits an absolute `scheme://authority` URL into (scheme, authority, path, query).
+fn split_base(base: &str) -> Option<(&str, &str, &str, Option<&str>)> {
+    let base = base.split('#').next().unwrap_or(base);
+    let (scheme, rest) = base.split_once("://")?;
+    if !has_scheme(&format!("{scheme}:"))
+        || base.chars().any(|c| c.is_whitespace() || c.is_control())
+    {
+        return None;
+    }
+    let (rest, query) = match rest.split_once('?') {
+        Some((r, q)) => (r, Some(q)),
+        None => (rest, None),
+    };
+    let (authority, path) = rest.find('/').map_or((rest, ""), |i| rest.split_at(i));
+    (!authority.is_empty()).then_some((scheme, authority, path, query))
+}
+
+pub fn validate_base_url(base: &str) -> Result<(), String> {
+    split_base(base).map(|_| ()).ok_or_else(|| {
+        format!(
+            "Invalid baseUrl {base:?}: expected an absolute URL such as https://example.com/docs/"
+        )
+    })
+}
+
+fn remove_dot_segments(path: &str) -> String {
+    let mut out: Vec<&str> = Vec::new();
+    let segments: Vec<&str> = path.split('/').collect();
+    for (i, segment) in segments.iter().enumerate() {
+        let last = i + 1 == segments.len();
+        match *segment {
+            "." | ".." => {
+                if *segment == ".." && out.len() > 1 {
+                    out.pop();
+                }
+                if last {
+                    out.push("");
+                }
+            }
+            s => out.push(s),
+        }
+    }
+    // The leading empty segment of an absolute path is never popped, so it stays absolute.
+    out.join("/")
+}
+
+/// Resolves `relative` against `base` as RFC 3986 section 5.2 describes.
 pub fn resolve_against_base(base: &str, relative: &str) -> String {
-    if has_scheme(relative) || relative.starts_with("//") {
+    if has_scheme(relative) {
         return relative.to_string();
     }
-
-    if relative.starts_with('/') {
-        if let Some(protocol_end) = base.find("://") {
-            let after_protocol = &base[protocol_end + 3..];
-            let origin_end = after_protocol
-                .find('/')
-                .map(|j| protocol_end + 3 + j)
-                .unwrap_or(base.len());
-            format!("{}{}", &base[..origin_end], relative)
-        } else {
-            format!("{}{}", base, relative)
-        }
-    } else if relative.starts_with('#') || relative.starts_with('?') {
-        let base = base.trim_end_matches('/');
-        format!("{}{}", base, relative)
-    } else {
-        let origin_only = base
-            .find("://")
-            .is_some_and(|i| !base[i + 3..].contains('/'));
-        if base.ends_with('/') || origin_only {
-            let sep = if base.ends_with('/') { "" } else { "/" };
-            format!("{}{}{}", base, sep, relative)
-        } else if let Some(last_slash) = base.rfind('/') {
-            format!("{}/{}", &base[..last_slash], relative)
-        } else {
-            format!("{}/{}", base, relative)
-        }
+    let Some((scheme, authority, base_path, base_query)) = split_base(base) else {
+        return relative.to_string();
+    };
+    if relative.starts_with("//") {
+        return format!("{scheme}:{relative}");
     }
+
+    let (rest, fragment) = match relative.split_once('#') {
+        Some((r, f)) => (r, Some(f)),
+        None => (relative, None),
+    };
+    let (rel_path, rel_query) = match rest.split_once('?') {
+        Some((p, q)) => (p, Some(q)),
+        None => (rest, None),
+    };
+
+    let (path, query) = if rel_path.is_empty() {
+        (base_path.to_string(), rel_query.or(base_query))
+    } else if rel_path.starts_with('/') {
+        (remove_dot_segments(rel_path), rel_query)
+    } else {
+        let dir = base_path.rfind('/').map_or("/", |i| &base_path[..=i]);
+        (remove_dot_segments(&format!("{dir}{rel_path}")), rel_query)
+    };
+
+    let mut url = format!("{scheme}://{authority}{path}");
+    if let Some(q) = query {
+        url.push('?');
+        url.push_str(q);
+    }
+    if let Some(f) = fragment {
+        url.push('#');
+        url.push_str(f);
+    }
+    url
 }
 
 fn has_scheme(url: &str) -> bool {

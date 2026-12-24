@@ -1,39 +1,14 @@
 # Limitations
 
-These are the known gaps in 0.1.0-alpha.5.
+These are the known gaps in 0.1.0-alpha.6.
 
-## Text is not escaped
+## Emphasis around an asterisk
 
-Only `[`, `]`, `\` and a `<` that would start a tag are escaped in text. A paragraph whose text is `# heading-like`, `1. list-like`, `> quote`, `---` or `*word*` comes out as that Markdown, and reads as a heading, a list, a quote, a rule or emphasis when the Markdown is rendered again. For LLM input this rarely matters; if you render the output, expect such paragraphs to change form.
+An `*` inside emphasis is not escaped when it is the only one in its text, so `<em>a*b</em>` gives `*a*b*`, which renders as *a* followed by `b*`.
 
-## Lists nested three levels deep
+## Adjacent ordered lists
 
-Nested lists are indented more than CommonMark expects. Two levels render correctly, but a third level is indented four or more spaces past its parent's content and renders as a code block:
-
-```md
-- a
-
-    - b
-
-          - c
-```
-
-## Block elements without a Markdown form run together
-
-`<div>`, `<section>` and other generic blocks add no line breaks of their own, so `<div>one</div><div>two</div>` gives `onetwo`. Pages that use `<p>`, headings and lists are not affected.
-
-## Relative URLs
-
-`baseUrl` is joined by simple rules rather than the full URL standard:
-
-- `.` and `..` segments are kept: `../a` against `https://example.com/blog/post/` gives `https://example.com/blog/post/../a`. Browsers and HTTP clients resolve these when the link is followed, but the text is longer and two spellings of one URL do not match.
-- A `#fragment` or `?query` drops the base's trailing slash: `#f` gives `https://example.com/blog/post#f`, which may be a different page from `…/post/#f`.
-- A protocol-relative `//host/path` is kept as written.
-- A `baseUrl` that is not a URL is not rejected; it is joined as text.
-
-## Include selectors inside dropped elements
-
-An include selector keeps the element it matches, but not when that element is inside a dropped one ([Choosing selectors](../02-guides/02-choosing-selectors.md#including)).
+Two `<ol>` elements in a row are written as two lists separated by a blank line, which CommonMark reads as one list. `reversed` on `<ol>` is ignored: items are always numbered upwards from `start`.
 
 ## Same URL, different titles
 

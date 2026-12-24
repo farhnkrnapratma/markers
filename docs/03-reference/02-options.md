@@ -74,7 +74,7 @@ The marker for unordered lists. Ordered lists keep their numbers and honour `sta
 
 ## `baseUrl`
 
-Relative link and image URLs are joined to it. Absolute URLs and protocol-relative `//host` URLs are left alone.
+Relative link and image URLs are resolved against it as browsers do (RFC 3986), including `.` and `..`. Absolute URLs are left alone; protocol-relative `//host` URLs take the base's scheme. It must be an absolute URL, or the conversion throws.
 
 ```html
 <a href="/docs">docs</a> <img src="logo.png" alt="logo">
@@ -83,8 +83,6 @@ Relative link and image URLs are joined to it. Absolute URLs and protocol-relati
 | No `baseUrl` | `baseUrl: "https://example.com/blog/"` |
 | --- | --- |
 | `[docs](/docs) ![logo](logo.png)` | `[docs](https://example.com/docs) ![logo](https://example.com/blog/logo.png)` |
-
-The join does not normalize `.` and `..`, and a base that is not a URL is not rejected ([Limitations](../04-topics/01-limitations.md#relative-urls)).
 
 ## `excludeSelectors`
 
@@ -100,7 +98,7 @@ Elements that match are dropped with everything inside them, on top of the built
 
 ## `includeSelectors`
 
-Elements that match are kept even when an exclude selector or a built-in drop matches them. An element inside a dropped one is not brought back ([Choosing selectors](../02-guides/02-choosing-selectors.md#including)).
+Elements that match are kept even when an exclude selector or a built-in drop matches them. A match inside a dropped element is kept as its own block while the rest of that element stays dropped ([Choosing selectors](../02-guides/02-choosing-selectors.md#including)).
 
 ```html
 <nav><a href="/">Home</a></nav><h1>Title</h1>

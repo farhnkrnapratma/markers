@@ -7,6 +7,20 @@ pub fn collapse_whitespace(text: &str) -> String {
     ALL_WS_RE.replace_all(text, " ").into_owned()
 }
 
+pub fn keep_edge_spaces(raw: &str, inner: &str) -> String {
+    let lead = if raw.starts_with(char::is_whitespace) {
+        " "
+    } else {
+        ""
+    };
+    let trail = if inner.is_empty() || !raw.ends_with(char::is_whitespace) {
+        ""
+    } else {
+        " "
+    };
+    format!("{lead}{inner}{trail}")
+}
+
 #[cfg(test)]
 mod tests {
     use super::*;
