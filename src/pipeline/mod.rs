@@ -309,6 +309,37 @@ mod tests {
     }
 
     #[test]
+    fn test_text_past_depth_cap_keeps_block_boundaries() {
+        let n = MAX_RENDER_DEPTH + 10;
+        let deep = |inner: &str| "<div>".repeat(n) + inner + &"</div>".repeat(n);
+        let convert = |html: String| {
+            Converter::new()
+                .convert(&html, &ConversionOptions::default())
+                .unwrap()
+        };
+
+        let blocks = convert(deep(
+            "<h1>Deep</h1><p>text <b>bold</b> end</p> <p> </p>line<br>two<p>- not a list</p>",
+        ));
+        assert_eq!(
+            blocks,
+            "Deep\n\ntext bold end\n\nline\\\ntwo\n\n\\- not a list"
+        );
+
+        let cell = convert(format!(
+            "<table><tr><th>h</th></tr><tr><td>{}</td></tr></table>",
+            deep("<p>a</p><p>b<br>c</p>")
+        ));
+        assert_eq!(cell, "| h      |\n| ------ |\n| a b\\ c |");
+
+        let link = convert(format!(
+            "<a href=\"https://example.com\">{}</a>",
+            deep("<p>a</p><p>b</p>")
+        ));
+        assert_eq!(link, "[a b](https://example.com)");
+    }
+
+    #[test]
     fn test_pathological_nesting_is_flattened_to_text() {
         let n = MAX_INPUT_NESTING * 20;
         let html = "<div>".repeat(n) + "deep text" + &"</div>".repeat(n);
@@ -316,6 +347,16 @@ mod tests {
             .convert(&html, &ConversionOptions::default())
             .unwrap();
         assert_eq!(result.trim(), "deep text");
+    }
+
+    #[test]
+    fn test_flattened_text_keeps_block_boundaries() {
+        let n = MAX_INPUT_NESTING + 1;
+        let html = "<div>".repeat(n) + "<h1>Deep</h1><p>text</p>line<br>two" + &"</div>".repeat(n);
+        let result = Converter::new()
+            .convert(&html, &ConversionOptions::default())
+            .unwrap();
+        assert_eq!(result, "Deep\n\ntext\n\nline\\\ntwo");
     }
 
     #[test]

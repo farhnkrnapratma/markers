@@ -1,6 +1,7 @@
 use std::cell::Cell;
 
 use ego_tree::NodeRef;
+use ego_tree::iter::Edge;
 use scraper::{ElementRef, Node};
 
 use super::annotate::{Annotations, MAX_RENDER_DEPTH};
@@ -90,14 +91,19 @@ impl<'a> RenderPass<'a> {
 
     fn children(&self, element: ElementRef) -> String {
         let mut rendered = String::new();
+        let mut after_control = false;
 
         for child in element.children() {
+            let control = is_control(child);
             match child.value() {
                 Node::Text(text) => {
                     if text.trim().is_empty() && touches_block(element, child) {
                         continue;
                     }
                     let escaped = escape_inline_text(&collapse_whitespace(text));
+                    if after_control {
+                        separate(&mut rendered, &escaped);
+                    }
                     if rendered.is_empty() || rendered.ends_with('\n') {
                         push_inline(&mut rendered, &escape_line_start(&escaped));
                     } else {
@@ -105,20 +111,23 @@ impl<'a> RenderPass<'a> {
                     }
                 }
                 Node::Element(_) => {
-                    push_inline(
-                        &mut rendered,
-                        &self.element(ElementRef::wrap(child).expect("an element node wraps")),
-                    );
+                    let part =
+                        self.element(ElementRef::wrap(child).expect("an element node wraps"));
+                    if after_control || control {
+                        separate(&mut rendered, &part);
+                    }
+                    push_inline(&mut rendered, &part);
                 }
-                _ => {}
+                _ => continue,
             }
+            after_control = control;
         }
 
         rendered
     }
 }
 
-const BLOCK_TAGS: [&str; 37] = [
+pub(super) const BLOCK_TAGS: [&str; 37] = [
     "address",
     "article",
     "aside",
@@ -164,6 +173,31 @@ fn is_block(node: NodeRef<Node>) -> bool {
         .is_some_and(|element| BLOCK_TAGS.contains(&element.name()))
 }
 
+/// Form controls a browser draws as separate boxes, whose text would otherwise run into
+/// the text next to them: `<label>Name</label><button>Send</button>` reads "Name Send".
+const CONTROL_TAGS: [&str; 6] = ["button", "label", "option", "output", "select", "textarea"];
+
+fn is_control(node: NodeRef<Node>) -> bool {
+    node.value()
+        .as_element()
+        .is_some_and(|element| CONTROL_TAGS.contains(&element.name()))
+}
+
+/// Adds the space between a form control and its neighbour when neither side has one,
+/// unless the next part starts with closing punctuation or the text ends with an opener.
+fn separate(rendered: &mut String, part: &str) {
+    let (Some(last), Some(first)) = (rendered.chars().last(), part.chars().next()) else {
+        return;
+    };
+    if !last.is_whitespace()
+        && !first.is_whitespace()
+        && !"([{".contains(last)
+        && !".,;:!?)]}".contains(first)
+    {
+        rendered.push(' ');
+    }
+}
+
 /// Appends a part, merging a space at the seam that inline elements keep at their edges.
 fn push_inline(rendered: &mut String, part: &str) {
     match part.strip_prefix(' ') {
@@ -182,9 +216,36 @@ fn touches_block(parent: ElementRef, text: NodeRef<Node>) -> bool {
     boundary(previous) || boundary(next)
 }
 
+/// Text of an element past the depth cap, walked without recursion. Blocks stay separate
+/// paragraphs and `<br>` a hard break; handlers that need one line (table cells, links,
+/// headings) fold these newlines back into spaces.
 fn plain_text(element: ElementRef) -> String {
-    element
-        .text()
-        .map(|text| escape_inline_text(&collapse_whitespace(text)))
-        .collect()
+    let mut out = String::new();
+    for edge in element.traverse() {
+        match edge {
+            Edge::Open(node) | Edge::Close(node) if is_block(node) => {
+                out.truncate(out.trim_end().len());
+                if !out.is_empty() {
+                    out.push_str("\n\n");
+                }
+            }
+            Edge::Open(node) => match node.value() {
+                Node::Text(text) => {
+                    let escaped = escape_inline_text(&collapse_whitespace(text));
+                    if out.is_empty() || out.ends_with('\n') {
+                        out.push_str(&escape_line_start(escaped.trim_start()));
+                    } else {
+                        push_inline(&mut out, &escaped);
+                    }
+                }
+                Node::Element(tag) if tag.name() == "br" => {
+                    out.truncate(out.trim_end().len());
+                    out.push_str("\\\n");
+                }
+                _ => {}
+            },
+            Edge::Close(_) => {}
+        }
+    }
+    out
 }

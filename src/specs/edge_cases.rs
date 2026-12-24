@@ -250,3 +250,37 @@ fn whitespace_between_inline_elements_is_kept() {
     assert_eq!(convert("<p><b>a</b> <i>b</i></p>"), "**a** *b*");
     assert_eq!(convert("<p>x<span> </span>y</p>"), "x y");
 }
+
+#[test]
+fn form_controls_are_separated_from_their_neighbours() {
+    let cases = [
+        (
+            "<form><label>Name</label><button>Send</button></form>",
+            "Name Send",
+        ),
+        ("<p>Search<button>Go</button>now</p>", "Search Go now"),
+        ("<p><button>OK</button>.</p>", "OK."),
+        ("<p>(<button>OK</button>)</p>", "(OK)"),
+        (
+            "<p><label>Name</label> <button>Send</button></p>",
+            "Name Send",
+        ),
+        ("<p><label>A</label><!-- c --><button>B</button></p>", "A B"),
+        ("<p><label></label><button>B</button></p>", "B"),
+        ("<p><button><b>Go</b></button></p>", "**Go**"),
+        ("<p>Name<textarea>Hi</textarea></p>", "Name Hi"),
+        ("<p><b>Name</b><span>Plain</span></p>", "**Name**Plain"),
+    ];
+    for (html, expected) in cases {
+        assert_eq!(convert(html), expected, "{html:?}");
+    }
+    let options = crate::ConversionOptions::new().include_selectors(vec!["select".to_string()]);
+    assert_eq!(
+        crate::convert_with_options(
+            "<select><option>One</option><option>Two</option></select>",
+            &options
+        )
+        .unwrap(),
+        "One Two"
+    );
+}
