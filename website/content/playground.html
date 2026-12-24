@@ -1,0 +1,32 @@
+<article>
+    <h1>Release notes</h1>
+    <p>
+        Markers turns <strong>HTML</strong> into <em>clean</em> Markdown. See the
+        <a href="/docs/api">API</a>.
+    </p>
+    <nav><a href="/">Home</a> · <a href="/blog">Blog</a></nav>
+    <h2>Changes</h2>
+    <ul>
+        <li><input type="checkbox" checked /> Tables and task lists</li>
+        <li><input type="checkbox" /> Footnotes</li>
+    </ul>
+    <table>
+        <tr>
+            <th>Target</th>
+            <th>Build</th>
+        </tr>
+        <tr>
+            <td>Node.js</td>
+            <td>native</td>
+        </tr>
+        <tr>
+            <td>Browser</td>
+            <td>WebAssembly</td>
+        </tr>
+    </table>
+    <pre><code class="language-js">convert("&lt;h1&gt;Hi&lt;/h1&gt;");</code></pre>
+    <p><a href="javascript:alert(1)">This link is unsafe</a>, so only its text is kept.</p>
+    <script>
+    track();
+    </script>
+</article>

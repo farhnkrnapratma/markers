@@ -47,6 +47,7 @@ src/specs/      Rust integration tests
 tests/          Node.js binding tests and HTML fixtures
 examples/       Rust, Node.js and browser demos
 benches/        conversion benchmark
+website/        markers.fkp.my.id, its own Bun project (see website/README.md)
 ```
 
 ## Submitting changes

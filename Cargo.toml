@@ -32,6 +32,7 @@ exclude = [
   "/npm",
   "/package.json",
   "/tests/index.test.js",
+  "/website",
 ]
 
 [lib]
