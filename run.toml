@@ -18,6 +18,10 @@ node = "bun run test"
 wasm = "bun run test:wasm"
 coverage = "cargo llvm-cov --locked --summary-only"
 
+[proofs]
+default = "cd proofs && lake exe cache get && lake build && lake env lean Axioms.lean | diff - axioms.expected"
+extract = "bun scripts/extract-proofs.ts"
+
 [verify]
 default = ["check", "test"]
 

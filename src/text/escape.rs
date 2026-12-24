@@ -1,17 +1,12 @@
-use std::fmt::Write;
+use crate::kernel::escape as kernel;
+
+/// The kernels only insert or replace ASCII bytes, so their output is valid UTF-8 again.
+fn utf8(bytes: Vec<u8>) -> String {
+    String::from_utf8(bytes).expect("the escape kernels keep UTF-8 valid")
+}
 
 pub fn escape_link_title(text: &str) -> String {
-    let mut result = String::with_capacity(text.len());
-    for c in text.chars() {
-        match c {
-            '"' | '\\' | '<' => {
-                result.push('\\');
-                result.push(c);
-            }
-            _ => result.push(c),
-        }
-    }
-    result
+    utf8(kernel::link_title(text.as_bytes()))
 }
 
 /// Escapes only the characters that would change meaning as Markdown, so the text stays clean
@@ -36,28 +31,23 @@ pub fn escape_inline_text(text: &str) -> String {
     };
     // Counted once up front: recounting per character is quadratic on long text.
     let (stars, unders) = (count('*') >= 2, count('_') >= 2);
-    let mut result = String::with_capacity(text.len());
-    for (i, &c) in chars.iter().enumerate() {
+    // `kernel::inline_text` always escapes brackets, backticks and tildes (they can join with
+    // other nodes into a code span or fence and expose HTML that was escaped), `<` that could
+    // open HTML, and `\` before ASCII punctuation, whitespace or the end. The mask adds the
+    // rules that need more than ASCII.
+    let mut mask = vec![false; text.len()];
+    for (i, (at, c)) in text.char_indices().enumerate() {
         let next = chars.get(i + 1).copied();
-        let escape = match c {
-            '[' | ']' => true,
+        mask[at] = match c {
             // Before whitespace too: callers trim it, and the backslash would then escape what follows.
-            '\\' => next.is_none_or(|n| n.is_ascii_punctuation() || n.is_whitespace()),
+            '\\' => next.is_some_and(char::is_whitespace),
             '*' => stars && flanking(i),
             '_' => unders && flanking(i),
-            // Backticks and tildes can join with other nodes into a code span or fence and expose
-            // HTML that was escaped: always escape.
-            '`' | '~' => true,
-            '<' => next.is_none_or(|n| n.is_ascii_alphabetic() || matches!(n, '/' | '!' | '?')),
             '&' => starts_entity(&chars[i + 1..]),
             _ => false,
         };
-        if escape {
-            result.push('\\');
-        }
-        result.push(c);
     }
-    result
+    utf8(kernel::inline_text(text.as_bytes(), &mask))
 }
 
 fn starts_entity(rest: &[char]) -> bool {
@@ -113,47 +103,19 @@ pub fn escape_line_start(text: &str) -> String {
 }
 
 pub fn escape_image_alt(text: &str) -> String {
-    let mut result = String::with_capacity(text.len());
-    for c in text.chars() {
-        if matches!(c, '[' | ']' | '\\') {
-            result.push('\\');
-        }
-        result.push(c);
-    }
-    result
+    utf8(kernel::image_alt(text.as_bytes()))
 }
 
 pub fn escape_link_destination(url: &str) -> String {
-    let mut result = String::with_capacity(url.len());
-    for c in url.chars() {
-        match c {
-            '(' => result.push_str("%28"),
-            ')' => result.push_str("%29"),
-            ' ' => result.push_str("%20"),
-            '<' => result.push_str("%3C"),
-            '>' => result.push_str("%3E"),
-            '\\' => result.push_str("%5C"),
-            c if c.is_ascii_control() => write!(result, "%{:02X}", c as u32).unwrap(),
-            _ => result.push(c),
-        }
-    }
-    result
+    utf8(kernel::link_destination(url.as_bytes()))
 }
 
 pub fn backtick_delimiter_len(code: &str) -> usize {
-    let mut max_run = 0;
-    let mut current_run = 0;
+    kernel::delimiter_len(code.as_bytes(), b'`', 1)
+}
 
-    for c in code.chars() {
-        if c == '`' {
-            current_run += 1;
-            max_run = max_run.max(current_run);
-        } else {
-            current_run = 0;
-        }
-    }
-
-    if max_run == 0 { 1 } else { max_run + 1 }
+pub fn escape_html_attribute(text: &str) -> String {
+    utf8(kernel::html_attribute(text.as_bytes()))
 }
 
 #[cfg(test)]

@@ -1,0 +1,8 @@
+'markers.proofs.read_encAux' depends on axioms: [propext, Classical.choice, Quot.sound]
+'markers.proofs.link_title_read' depends on axioms: [propext, Classical.choice, Quot.sound]
+'markers.proofs.image_alt_read' depends on axioms: [propext, Classical.choice, Quot.sound]
+'markers.proofs.html_attribute_safe' depends on axioms: [propext, Classical.choice, Quot.sound]
+'markers.proofs.link_destination_safe' depends on axioms: [propext, Classical.choice, Quot.sound]
+'markers.proofs.delimiter_len_spec' depends on axioms: [propext, Classical.choice, Quot.sound]
+'markers.proofs.inline_text_read' depends on axioms: [propext, Classical.choice, Quot.sound]
+'markers.proofs.inline_text_safe' depends on axioms: [propext, Classical.choice, Quot.sound]

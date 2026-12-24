@@ -1,11 +1,6 @@
-use once_cell::sync::Lazy;
-use regex::Regex;
 use scraper::ElementRef;
 
 use crate::handlers::{RenderContext, TagHandler};
-
-static BACKTICK_RE: Lazy<Regex> = Lazy::new(|| Regex::new(r"`+").unwrap());
-static TILDE_RE: Lazy<Regex> = Lazy::new(|| Regex::new(r"~+").unwrap());
 
 pub struct PreformattedHandler;
 
@@ -127,18 +122,8 @@ fn extract_language_from_class(class: &str) -> Option<String> {
 }
 
 fn calculate_fence(code: &str, preferred: char) -> String {
-    let re = match preferred {
-        '~' => &*TILDE_RE,
-        _ => &*BACKTICK_RE,
-    };
-
-    let max_run = re
-        .find_iter(code)
-        .map(|m| m.as_str().len())
-        .max()
-        .unwrap_or(0);
-
-    let fence_len = std::cmp::max(3, max_run + 1);
+    let byte = if preferred == '~' { b'~' } else { b'`' };
+    let fence_len = crate::kernel::escape::delimiter_len(code.as_bytes(), byte, 3);
     std::iter::repeat_n(preferred, fence_len).collect()
 }
 
