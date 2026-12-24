@@ -3,7 +3,7 @@ use scraper::ElementRef;
 use crate::handlers::{RenderContext, TagHandler};
 use crate::text::escape::{escape_inline_text, escape_link_destination, escape_link_title};
 use crate::text::url::{has_unsafe_scheme, resolve_against_base};
-use crate::text::whitespace::collapse_whitespace;
+use crate::text::whitespace::{collapse_whitespace, keep_edge_spaces};
 
 pub struct LinkHandler;
 
@@ -13,63 +13,95 @@ fn can_be_autolink(destination: &str) -> bool {
         .any(|c| matches!(c, '<' | '>') || c.is_whitespace() || c.is_control())
 }
 
+fn is_absolute_uri(destination: &str) -> bool {
+    let Some((scheme, _)) = destination.split_once(':') else {
+        return false;
+    };
+    (2..=32).contains(&scheme.len())
+        && scheme.starts_with(|c: char| c.is_ascii_alphabetic())
+        && scheme
+            .chars()
+            .all(|c| c.is_ascii_alphanumeric() || matches!(c, '+' | '.' | '-'))
+        && can_be_autolink(destination)
+}
+
+fn is_email(address: &str) -> bool {
+    let Some((local, domain)) = address.split_once('@') else {
+        return false;
+    };
+    !local.is_empty()
+        && local
+            .chars()
+            .all(|c| c.is_ascii_alphanumeric() || ".!#$%&'*+/=?^_`{|}~-".contains(c))
+        && domain.split('.').all(|label| {
+            (1..=63).contains(&label.len())
+                && label.chars().all(|c| c.is_ascii_alphanumeric() || c == '-')
+                && !label.starts_with('-')
+                && !label.ends_with('-')
+        })
+}
+
 impl TagHandler for LinkHandler {
     fn handled_tags(&self) -> &'static [&'static str] {
         &["a"]
     }
 
     fn render(&self, element: ElementRef, cx: &RenderContext) -> String {
-        let href = element.value().attr("href").unwrap_or("");
-        let title = element.value().attr("title");
+        let raw = cx.children(element);
+        keep_edge_spaces(&raw, &link(element, cx, &raw))
+    }
+}
 
-        let raw_content = cx.children(element);
-        let raw_content = collapse_whitespace(raw_content.trim());
+fn link(element: ElementRef, cx: &RenderContext, raw: &str) -> String {
+    let href = element.value().attr("href").unwrap_or("");
+    let title = element.value().attr("title");
 
-        let content = if raw_content.is_empty() {
-            if let Some(label) = element
-                .value()
-                .attr("title")
-                .or_else(|| element.value().attr("aria-label"))
-            {
-                escape_inline_text(&collapse_whitespace(label.trim()))
-            } else {
-                raw_content.to_string()
-            }
+    let raw_content = collapse_whitespace(raw.trim());
+
+    let content = if raw_content.is_empty() {
+        if let Some(label) = element
+            .value()
+            .attr("title")
+            .or_else(|| element.value().attr("aria-label"))
+        {
+            escape_inline_text(&collapse_whitespace(label.trim()))
         } else {
             raw_content.to_string()
-        };
-
-        if href.is_empty() || href == "#" || has_unsafe_scheme(href) {
-            return content.to_string();
         }
+    } else {
+        raw_content.to_string()
+    };
 
-        let href = if let Some(base) = &cx.options.base_url {
-            resolve_against_base(base, href)
-        } else {
-            href.to_string()
-        };
+    if href.is_empty() || href == "#" || has_unsafe_scheme(href) {
+        return content.to_string();
+    }
 
-        if title.is_none() {
-            if let Some(email) = href.strip_prefix("mailto:")
-                && content == email
-                && can_be_autolink(email)
-            {
-                return format!("<{}>", email);
-            }
-            if content == href && can_be_autolink(&href) {
-                return format!("<{}>", href);
-            }
+    let href = if let Some(base) = &cx.options.base_url {
+        resolve_against_base(base, href)
+    } else {
+        href.to_string()
+    };
+
+    if title.is_none() {
+        if let Some(email) = href.strip_prefix("mailto:")
+            && content == email
+            && is_email(email)
+        {
+            return format!("<{}>", email);
         }
+        if content == href && is_absolute_uri(&href) {
+            return format!("<{}>", href);
+        }
+    }
 
-        let href = escape_link_destination(&href);
+    let href = escape_link_destination(&href);
 
-        match title {
-            Some(t) => {
-                format!("[{}]({} \"{}\")", content, href, escape_link_title(t))
-            }
-            None => {
-                format!("[{}]({})", content, href)
-            }
+    match title {
+        Some(t) => {
+            format!("[{}]({} \"{}\")", content, href, escape_link_title(t))
+        }
+        None => {
+            format!("[{}]({})", content, href)
         }
     }
 }

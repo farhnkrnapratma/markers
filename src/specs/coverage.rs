@@ -88,9 +88,10 @@ fn defaults_match_the_constructors() {
 }
 
 #[test]
-fn resolves_relative_urls_against_bases_without_an_origin() {
-    assert_eq!(resolve_against_base("example", "/x"), "example/x");
-    assert_eq!(resolve_against_base("example", "x"), "example/x");
+fn keeps_relative_urls_when_the_base_is_not_absolute() {
+    // convert rejects such a base up front; the resolver itself leaves the URL alone.
+    assert_eq!(resolve_against_base("example", "/x"), "/x");
+    assert_eq!(resolve_against_base("example", "x"), "x");
 }
 
 #[test]

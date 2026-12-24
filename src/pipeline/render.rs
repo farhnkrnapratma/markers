@@ -6,7 +6,7 @@ use scraper::{ElementRef, Node};
 use super::annotate::{Annotations, MAX_RENDER_DEPTH};
 use crate::handlers::{HandlerRegistry, RenderContext};
 use crate::options::ConversionOptions;
-use crate::text::escape::escape_inline_text;
+use crate::text::escape::{escape_inline_text, escape_line_start};
 use crate::text::whitespace::collapse_whitespace;
 
 pub(super) struct RenderPass<'a> {
@@ -35,7 +35,11 @@ impl<'a> RenderPass<'a> {
             && note.excluded
             && !note.forced_include
         {
-            return String::new();
+            return if note.keeps_inside {
+                self.kept_inside(element)
+            } else {
+                String::new()
+            };
         }
 
         let depth = self.depth.get();
@@ -50,11 +54,38 @@ impl<'a> RenderPass<'a> {
                 let cx = RenderContext::new(self.options, self.annotations, &render_children);
                 handler.render(element, &cx)
             }
+            None if is_block(*element) => {
+                let content = self.children(element);
+                if content.trim().is_empty() {
+                    String::new()
+                } else {
+                    format!("\n\n{content}\n\n")
+                }
+            }
             None => self.children(element),
         };
 
         self.depth.set(depth);
         rendered
+    }
+
+    fn kept_inside(&self, element: ElementRef) -> String {
+        element
+            .children()
+            .filter_map(ElementRef::wrap)
+            .filter_map(|child| {
+                let note = self.annotations.get(&child.id())?;
+                let part = if note.forced_include {
+                    self.element(child)
+                } else if note.keeps_inside {
+                    self.kept_inside(child)
+                } else {
+                    return None;
+                };
+                let part = part.trim();
+                (!part.is_empty()).then(|| format!("\n\n{part}\n\n"))
+            })
+            .collect()
     }
 
     fn children(&self, element: ElementRef) -> String {
@@ -66,10 +97,16 @@ impl<'a> RenderPass<'a> {
                     if text.trim().is_empty() && touches_block(element, child) {
                         continue;
                     }
-                    rendered.push_str(&escape_inline_text(&collapse_whitespace(text)));
+                    let escaped = escape_inline_text(&collapse_whitespace(text));
+                    if rendered.is_empty() || rendered.ends_with('\n') {
+                        push_inline(&mut rendered, &escape_line_start(&escaped));
+                    } else {
+                        push_inline(&mut rendered, &escaped);
+                    }
                 }
                 Node::Element(_) => {
-                    rendered.push_str(
+                    push_inline(
+                        &mut rendered,
                         &self.element(ElementRef::wrap(child).expect("an element node wraps")),
                     );
                 }
@@ -125,6 +162,14 @@ fn is_block(node: NodeRef<Node>) -> bool {
     node.value()
         .as_element()
         .is_some_and(|element| BLOCK_TAGS.contains(&element.name()))
+}
+
+/// Appends a part, merging a space at the seam that inline elements keep at their edges.
+fn push_inline(rendered: &mut String, part: &str) {
+    match part.strip_prefix(' ') {
+        Some(rest) if rendered.ends_with(' ') => rendered.push_str(rest),
+        _ => rendered.push_str(part),
+    }
 }
 
 fn touches_block(parent: ElementRef, text: NodeRef<Node>) -> bool {

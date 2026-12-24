@@ -198,13 +198,10 @@ fn escape_newlines_in_link_text(text: &str) -> String {
     let mut chars = text.chars().peekable();
 
     while let Some(c) = chars.next() {
-        if c == '\\'
-            && let Some(&next) = chars.peek()
-            && (next == '[' || next == ']')
-        {
+        // A backslash escapes the next character, so `\\]` is a backslash and a closing bracket.
+        if c == '\\' {
             result.push(c);
-            result.push(next);
-            chars.next();
+            result.extend(chars.next());
             continue;
         }
 
@@ -250,6 +247,13 @@ mod tests {
         let input = r"text with \[ escaped bracket";
         let result = escape_newlines_in_link_text(input);
         assert_eq!(result, r"text with \[ escaped bracket");
+    }
+
+    #[test]
+    fn test_escape_newlines_in_link_text_escaped_backslash_closes_the_link() {
+        let input = "[a\\\\](x) b\n\nc";
+        assert_eq!(escape_newlines_in_link_text(input), input);
+        assert_eq!(escape_newlines_in_link_text("ends with \\"), "ends with \\");
     }
 
     #[test]

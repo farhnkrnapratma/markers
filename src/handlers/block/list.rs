@@ -36,34 +36,28 @@ impl TagHandler for ListItemHandler {
             return String::new();
         }
 
-        let (prefix, indent): (String, usize) =
-            if let Some(meta) = cx.annotations.get(&element.id()) {
-                (
-                    meta.list_marker.clone().unwrap_or_else(|| "- ".to_string()),
-                    meta.list_indent,
-                )
-            } else {
-                (format!("{} ", cx.options.bullet_marker), 0)
-            };
+        let prefix = cx
+            .annotations
+            .get(&element.id())
+            .and_then(|meta| meta.list_marker.clone())
+            .unwrap_or_else(|| format!("{} ", cx.options.bullet_marker));
 
-        let task_checkbox = detect_task_checkbox(&element);
-        let (final_prefix, final_content) = if let Some(checked) = task_checkbox {
-            let checkbox_marker = if checked { "[x] " } else { "[ ] " };
-            let cleaned = content
-                .trim_start_matches("[ ]")
-                .trim_start_matches("[x]")
-                .trim_start();
-            (
-                format!("{}{}", prefix, checkbox_marker),
-                cleaned.to_string(),
-            )
-        } else {
-            (prefix.clone(), content.to_string())
+        let (marker, final_content) = match detect_task_checkbox(&element) {
+            Some(checked) => {
+                let checkbox = if checked { "[x] " } else { "[ ] " };
+                let cleaned = content
+                    .trim_start_matches("[ ]")
+                    .trim_start_matches("[x]")
+                    .trim_start();
+                (format!("{prefix}{checkbox}"), cleaned)
+            }
+            None => (prefix.clone(), content),
         };
 
-        let indented = indent_continuation(&final_content, final_prefix.len() + indent);
-
-        format!("{}{}{}\n", " ".repeat(indent), final_prefix, indented)
+        format!(
+            "{marker}{}\n",
+            indent_continuation(final_content, prefix.len())
+        )
     }
 }
 
@@ -198,7 +192,6 @@ mod tests {
             .collect();
 
         assert_eq!(items.len(), 2);
-        assert!(items.iter().any(|note| note.list_indent > 0));
     }
 
     #[test]

@@ -1,4 +1,8 @@
-const { convert, convertAsync } = require("../index.js");
+// Run after `bun run build` with `bun examples/node.mts`, or with Node 22.18 or later, which strips the types.
+import { createRequire } from "node:module";
+import type * as Markers from "../index.js";
+
+const { convert, convertAsync } = createRequire(import.meta.url)("../index.js") as typeof Markers;
 
 const html = `
   <nav>Home | Blog</nav>
@@ -22,4 +26,4 @@ console.log(
 );
 console.log("---");
 
-convertAsync("<h2>Async</h2>").then(console.log);
+console.log(await convertAsync("<h2>Async</h2>"));

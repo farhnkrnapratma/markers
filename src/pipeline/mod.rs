@@ -8,6 +8,7 @@ use std::sync::OnceLock;
 
 use crate::handlers::HandlerRegistry;
 use crate::options::ConversionOptions;
+use crate::text::url::validate_base_url;
 
 use cleanup::finalize_markdown;
 use input_guard::{MAX_INPUT_NESTING, exceeds_nesting_limit, strip_markup};
@@ -31,6 +32,9 @@ impl Converter {
 
     pub fn convert(&self, html: &str, options: &ConversionOptions) -> Result<String, String> {
         let filter = ElementFilter::new(options)?;
+        if let Some(base) = &options.base_url {
+            validate_base_url(base)?;
+        }
         if html.is_empty() {
             return Ok(String::new());
         }
@@ -439,7 +443,7 @@ mod tests {
     fn test_entities_are_decoded_exactly_once() {
         assert_eq!(
             convert_default("<p>&amp;lt;b&amp;gt; &amp;amp; &amp;nbsp; &amp;#169;</p>"),
-            "&lt;b&gt; &amp; &nbsp; &#169;"
+            r"\&lt;b\&gt; \&amp; \&nbsp; \&#169;"
         );
         assert_eq!(
             convert_default("<p>AT&amp;T &lt;3 &copy; &#169; &#x41; &hellip; &rarr;</p>"),

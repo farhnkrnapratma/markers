@@ -8,11 +8,11 @@ use crate::options::ConversionOptions;
 pub struct NodeAnnotation {
     pub list_marker: Option<String>,
 
-    pub list_indent: usize,
-
     pub excluded: bool,
 
     pub forced_include: bool,
+
+    pub keeps_inside: bool,
 }
 
 pub type Annotations = FxHashMap<NodeId, NodeAnnotation>;
@@ -54,15 +54,23 @@ impl ElementFilter {
 }
 
 fn compile_selector(kind: &str, selector: &str) -> Result<Selector, String> {
-    Selector::parse(selector)
-        .map_err(|error| format!("invalid {kind} selector {selector:?}: {error}"))
+    Selector::parse(selector).map_err(|error| {
+        // scraper reports pseudo-classes it cannot evaluate as an "unexpected error"; name the cause instead.
+        if format!("{error:?}").contains("UnsupportedPseudoClassOrElement") {
+            format!(
+                "unsupported {kind} selector {selector:?}: pseudo-classes and pseudo-elements that \
+                 depend on a live page (such as :hover, :focus, :visited or ::before) cannot match \
+                 static HTML; use tag, class, id, attribute and structural selectors"
+            )
+        } else {
+            format!("invalid {kind} selector {selector:?}: {error}")
+        }
+    })
 }
 
 struct OpenList {
     ordered: bool,
-    index: usize,
-    indent: usize,
-    prefix_len: usize,
+    next: usize,
 }
 
 pub const MAX_RENDER_DEPTH: usize = 256;
@@ -87,53 +95,40 @@ pub fn annotate_tree(
         depth: &mut usize,
         filter: &ElementFilter,
         options: &ConversionOptions,
-    ) {
+    ) -> bool {
         *depth += 1;
+        let mut kept = false;
+        let mut dropped = false;
 
         if let Some(element) = ElementRef::wrap(node) {
             let tag = element.value().name();
 
             if tag == "ul" || tag == "ol" {
-                let current_indent = open_lists
-                    .last()
-                    .map(|ctx| ctx.indent + ctx.prefix_len)
-                    .unwrap_or(0);
-
-                let start_index = if tag == "ol" {
-                    element
-                        .value()
-                        .attr("start")
-                        .and_then(|s| s.parse::<usize>().ok())
-                        .unwrap_or(1)
-                        .saturating_sub(1)
-                } else {
-                    0
-                };
+                let start = element
+                    .value()
+                    .attr("start")
+                    .and_then(|s| s.trim().parse::<usize>().ok())
+                    .filter(|n| tag == "ol" && *n <= 999_999_999)
+                    .unwrap_or(1);
 
                 open_lists.push(OpenList {
                     ordered: tag == "ol",
-                    index: start_index,
-                    indent: current_indent,
-                    prefix_len: 2,
+                    next: start,
                 });
             }
 
             if tag == "li"
                 && let Some(ctx) = open_lists.last_mut()
             {
-                ctx.index += 1;
-
                 let marker = if ctx.ordered {
-                    format!("{}. ", ctx.index)
+                    format!("{}. ", ctx.next)
                 } else {
                     format!("{} ", options.bullet_marker)
                 };
-
-                ctx.prefix_len = marker.len();
+                ctx.next += 1;
 
                 let note = annotations.entry(node.id()).or_default();
                 note.list_marker = Some(marker);
-                note.list_indent = ctx.indent;
             }
 
             let forced_include = filter.includes(&element);
@@ -157,11 +152,19 @@ pub fn annotate_tree(
                 note.excluded = excluded;
                 note.forced_include = forced_include;
             }
+            kept = forced_include;
+            dropped = excluded;
         }
 
+        let suspended = if kept {
+            exclusion_root_depth.take()
+        } else {
+            None
+        };
+        let mut includes_inside = false;
         if *depth < MAX_RENDER_DEPTH {
             for child in node.children() {
-                visit(
+                includes_inside |= visit(
                     child,
                     annotations,
                     open_lists,
@@ -171,6 +174,12 @@ pub fn annotate_tree(
                     options,
                 );
             }
+        }
+        if kept {
+            *exclusion_root_depth = suspended;
+        }
+        if dropped && includes_inside {
+            annotations.entry(node.id()).or_default().keeps_inside = true;
         }
 
         if let Some(element) = ElementRef::wrap(node) {
@@ -184,6 +193,7 @@ pub fn annotate_tree(
             *exclusion_root_depth = None;
         }
         *depth -= 1;
+        kept || includes_inside
     }
 
     for child in root.children() {
@@ -218,23 +228,6 @@ mod tests {
             .filter(|m| m.list_marker.is_some())
             .collect();
         assert_eq!(item_notes.len(), 2);
-    }
-
-    #[test]
-    fn test_nested_list_indentation() {
-        let html = r#"<ul><li>First<ul><li>Nested</li></ul></li></ul>"#;
-        let dom = Html::parse_document(html);
-        let options = ConversionOptions::default();
-        let filter = ElementFilter::new(&options).unwrap();
-        let annotations = annotate_tree(&dom, &filter, &options);
-
-        let item_notes: Vec<_> = annotations
-            .values()
-            .filter(|m| m.list_marker.is_some())
-            .collect();
-
-        let has_nested = item_notes.iter().any(|m| m.list_indent > 0);
-        assert!(has_nested);
     }
 
     #[test]

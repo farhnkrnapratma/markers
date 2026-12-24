@@ -17,9 +17,9 @@ Converts HTML to clean GitHub Flavored Markdown. It is built for turning web pag
 
 - **GitHub Flavored Markdown output**: headings, lists, task lists, tables, blockquotes, code blocks, strikethrough, links and images, plus definition lists, `<details>`, figures and abbreviations.
 - **Clean text for LLMs**: `<head>`, `<script>`, `<style>`, `<noscript>`, `<template>`, `<nav>`, `<svg>`, `<iframe>`, `<object>`, `<canvas>` and `<select>` are dropped, and `javascript:` links are removed while their text is kept.
-- **Selectors**: drop more of a page with CSS selectors, and keep the parts you name even inside dropped ones (for example `includeSelectors: ["nav"]` to keep navigation).
+- **Selectors**: drop more of a page with CSS selectors, and keep elements that would be dropped by naming them (for example `includeSelectors: ["nav"]` to keep navigation).
 - **Relative URLs resolved** against a base URL you provide.
-- **Robust on hostile input**: documents nested more than 5,000 levels deep are rejected instead of exhausting the stack.
+- **Robust on hostile input**: documents nested more than 5,000 levels deep are converted as plain text instead of exhausting the stack.
 
 ## Install
 
@@ -40,8 +40,10 @@ convert("<h1>Hello</h1>"); // "# Hello"
 
 ## Documentation
 
-- [Usage](https://github.com/farhnkrnapratma/markers/blob/main/docs/01-usage.md): Node.js and Bun, Rust and WebAssembly
-- [Options](https://github.com/farhnkrnapratma/markers/blob/main/docs/02-options.md)
+- [Getting started](https://github.com/farhnkrnapratma/markers/blob/main/docs/01-getting-started/README.md): installation and a first conversion in Node.js, Bun, browsers and Rust
+- [Guides](https://github.com/farhnkrnapratma/markers/blob/main/docs/02-guides/README.md): converting pages for LLMs, choosing selectors, browsers and Workers, Rust, untrusted HTML
+- [Reference](https://github.com/farhnkrnapratma/markers/blob/main/docs/03-reference/README.md): the JavaScript API, every option with before and after, HTML elements, the Rust API, errors and limits
+- [Limitations](https://github.com/farhnkrnapratma/markers/blob/main/docs/04-topics/01-limitations.md) and [troubleshooting](https://github.com/farhnkrnapratma/markers/blob/main/docs/04-topics/02-troubleshooting.md)
 
 ## Contributing
 

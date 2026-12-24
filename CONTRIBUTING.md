@@ -29,7 +29,7 @@ Examples:
 ```sh
 cargo run --example basic     # default options
 cargo run --example options   # headings, bullets, links, selectors
-bun examples/node.js          # Node.js (after bun run build)
+bun examples/node.mts          # Node.js (after bun run build)
 ```
 
 `examples/wasm.html` is a browser demo for the `wasm` feature.
