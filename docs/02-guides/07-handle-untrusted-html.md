@@ -50,7 +50,7 @@ If you render the Markdown to HTML for people to read, still run that HTML throu
 
 ## Deep nesting cannot exhaust the stack
 
-A document nested more than 5,000 elements deep is not parsed as a tree. Its tags are stripped and the remaining text is converted. Block boundaries go with the tags, so the heading and the paragraph run together:
+A document nested more than 5,000 elements deep is not parsed as a tree. Its tags are stripped and the remaining text is converted, with each block (heading, paragraph, list item, …) kept as its own paragraph and `<br>` kept as a line break:
 
 ```js
 import { convert } from "@farhnkrnapratma/markers";
@@ -63,10 +63,10 @@ console.log(JSON.stringify(convert(html)));
 Output:
 
 ```text
-"Deeptext"
+"Deep\n\ntext"
 ```
 
-Below that depth, elements more than 256 levels deep are not walked for structure; their text is still kept.
+Below that depth, elements more than 256 levels deep are not walked for structure: their text is kept as plain paragraphs, one per block, with `<br>` as a line break. Inside a table cell or a link those breaks become spaces, so the table and the link stay on one line.
 
 ## Cap the input size yourself
 
@@ -75,6 +75,13 @@ There is no size limit: time and memory grow with the page. Check `Content-Lengt
 ## Fetching pages
 
 markers never fetches anything. When you fetch pages for it, do not fetch URLs taken from user input without checking them, or a request could reach internal hosts. Use an allow-list of hosts, as in [Use markers in Cloudflare Workers](04-use-markers-in-cloudflare-workers.md).
+
+## Troubleshooting
+
+- **A link lost its URL and only its text is left:** its URL used a blocked scheme (`javascript:`, `vbscript:`, `data:`, `file:`, `blob:`). That is intended; there is no option to keep it.
+- **An image disappeared:** its `src` used one of those schemes, often an inline `data:` image. Images are dropped whole, because an image without its URL has nothing to show.
+- **The output contains `<abbr>`, `<kbd>` or `<sup>` tags:** those elements have no Markdown form, so they are written as HTML with their text and attributes escaped. If you render the Markdown for people, use a Markdown renderer that sanitizes HTML, or one that allows only these tags.
+- **A huge or deeply nested page converts slowly or loses its structure:** cap the input size, and see [Errors and limits](../03-reference/05-errors-and-limits.md#limits) for the nesting limits.
 
 ## See also
 

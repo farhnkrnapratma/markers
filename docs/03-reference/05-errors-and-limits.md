@@ -66,8 +66,8 @@ In Rust, `convert_with_options` returns `Err(message)` for selectors and `base_u
 
 | Limit | Value | Beyond it |
 | --- | --- | --- |
-| Nesting depth of the input | 5,000 elements | Tags are stripped and the text is converted as plain text, without block boundaries |
-| Depth walked for structure | 256 levels | Deeper elements contribute their text without Markdown structure |
+| Nesting depth of the input | 5,000 elements | Tags are stripped and the text is converted as plain paragraphs, one per block |
+| Depth walked for structure | 256 levels | Deeper elements become plain paragraphs, one per block, without other Markdown structure; inside table cells and links they stay on one line |
 | Input size | None | Time and memory grow with the input; cap it yourself |
 
 ## See also

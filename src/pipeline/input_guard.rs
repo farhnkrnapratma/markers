@@ -1,3 +1,5 @@
+use super::render::BLOCK_TAGS;
+
 pub const MAX_INPUT_NESTING: usize = 5_000;
 
 const VOID: &[&str] = &[
@@ -117,11 +119,29 @@ pub fn strip_markup(html: &str) -> String {
             continue;
         }
         out.push_str(&html[text_start..i]);
+        let name = match next {
+            Some(b'/') => tag_name(bytes, i + 2),
+            Some(b'!') | Some(b'?') => String::new(),
+            _ => tag_name(bytes, i + 1),
+        };
+        out.push_str(boundary(&name));
         i = markup_end(bytes, i);
         text_start = i;
     }
     out.push_str(&html[text_start..]);
     out
+}
+
+/// What a stripped tag leaves behind, so text from separate blocks does not run together.
+/// `<p>` and `<br>` never nest (optional end tag, void), so the result stays flat.
+fn boundary(name: &str) -> &'static str {
+    if name == "br" {
+        "<br>"
+    } else if BLOCK_TAGS.contains(&name) {
+        "<p>"
+    } else {
+        ""
+    }
 }
 
 #[cfg(test)]
@@ -196,7 +216,15 @@ mod tests {
 
     #[test]
     fn test_strip_markup_keeps_text() {
-        assert_eq!(strip_markup("<div><p>a <b>b</b></p>c</div>"), "a bc");
+        assert_eq!(strip_markup("<span>a <b>b</b></span>c"), "a bc");
+        assert_eq!(
+            strip_markup("<div><p>a <b>b</b></p>c</div>"),
+            "<p><p>a b<p>c<p>"
+        );
+        assert_eq!(
+            strip_markup("<h1>Deep</h1>line<br/>two"),
+            "<p>Deep<p>line<br>two"
+        );
         assert_eq!(strip_markup("a<!-- hidden -->b"), "ab");
         assert_eq!(strip_markup(r#"<a title="x>y">z</a>"#), "z");
         assert_eq!(strip_markup("1 < 2 and 3 > 2"), "1 < 2 and 3 > 2");
@@ -208,6 +236,7 @@ mod tests {
 
     #[test]
     fn test_strip_markup_unterminated_tag_is_dropped() {
-        assert_eq!(strip_markup("text <div class=\"a"), "text ");
+        assert_eq!(strip_markup("text <span class=\"a"), "text ");
+        assert_eq!(strip_markup("text <div class=\"a"), "text <p>");
     }
 }

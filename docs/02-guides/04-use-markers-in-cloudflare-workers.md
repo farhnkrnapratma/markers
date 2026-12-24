@@ -37,7 +37,11 @@ Convert pages inside a Cloudflare Worker. Use this to run markers at the edge, n
    curl "http://localhost:8787/?url=https://example.com/"
    ```
 
+   The response body is the page as Markdown, and a host outside the allow-list gets `host not allowed` with status 400.
+
 `load` runs once per isolate; later calls return the same promise, so calling it on every request costs nothing after the first.
+
+> **Not verified in workerd here.** The documentation build does not run Wrangler or workerd. `load` with compiled bytes and `convert` from `/lazy` are verified in Node.js in [Use the WebAssembly build in Node.js](05-use-the-webassembly-build-in-nodejs.md).
 
 ## Troubleshooting
 

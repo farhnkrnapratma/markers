@@ -123,6 +123,13 @@ jobs:
       - setup-bun
       - run: bun install --frozen-lockfile
       - run: bun run build
+      - run:
+          name: Check the committed napi loader matches the build
+          command: |
+            # napi build rewrites index.js and index.d.ts; a lockfile bump of @napi-rs/cli
+            # without committing them lets the shipped loader drift from the CLI.
+            git diff --exit-code -- index.js index.d.ts ||
+              { echo "Run bun run build and commit index.js and index.d.ts."; exit 1; }
       - run: bun run test
       - setup-wasm-tools
       - run: rustup target add wasm32-unknown-unknown
