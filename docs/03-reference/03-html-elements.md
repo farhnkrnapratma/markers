@@ -41,10 +41,12 @@ Tables: `align` sets the alignment row, `|` in a cell is escaped, and without `<
 | Element | HTML | Markdown |
 | --- | --- | --- |
 | `<head>`, `<script>`, `<style>`, `<noscript>`, `<template>`, `<nav>`, `<svg>`, `<iframe>`, `<object>`, `<canvas>`, `<select>` | `<script>x()</script><style>p{}</style><nav>menu</nav><p>kept</p>` | `kept` |
-| `<form>`, `<label>`, `<button>`, `<textarea>`, `<div>`, `<span>`, `<section>`, … (content kept, markup dropped) | `<form><label>Name</label><button>Send</button></form>` | `NameSend` |
+| `<form>`, `<label>`, `<button>`, `<textarea>`, `<div>`, `<span>`, `<section>`, … (content kept, markup dropped) | `<form><label>Name</label><button>Send</button></form>` | `Name Send` |
 | `<picture>` (its `<img>` is kept) | `<picture><source srcset="a.webp"><img src="a.png" alt="A"></picture>` | `![A](a.png)` |
 
 The first group is dropped with its content unless an include selector matches ([`includeSelectors`](02-options.md#includeselectors)). `<video>`, `<audio>`, comments and `<input>` outside task lists are dropped too.
+
+Form controls (`<label>`, `<button>`, `<textarea>`, `<output>`, and `<option>` in an included `<select>`) are drawn by browsers as separate boxes, so a space separates their text from the text next to them, unless punctuation follows.
 
 ## Text
 

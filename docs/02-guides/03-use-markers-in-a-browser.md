@@ -41,6 +41,10 @@ const markdown = convert(document.body.innerHTML);
 
 `load` accepts a URL or string, a `Response` or a promise of one, bytes, or a compiled `WebAssembly.Module` ([JavaScript API › load](../03-reference/01-javascript-api.md#load)).
 
+`markdown` holds the same Markdown the native addon gives for that HTML ([Convert your first page](../01-getting-started/02-convert-your-first-page.md) shows the output for a full page).
+
+> **Not verified in a browser here.** These snippets need a bundler and a browser, which the documentation build does not run. The same `/lazy` API, `load` and output are verified in Node.js in [Use the WebAssembly build in Node.js](05-use-the-webassembly-build-in-nodejs.md).
+
 ## Troubleshooting
 
 - **`Cannot read properties of undefined (reading '__wbindgen_free')`:** `convert` from `/lazy` ran before the module loaded. `await load()` first, or use `convertAsync` ([Troubleshooting](08-troubleshooting.md#cannot-read-properties-of-undefined-reading-__wbindgen_free)).
