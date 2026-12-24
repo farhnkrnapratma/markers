@@ -40,6 +40,8 @@ convert("<h1>Hello</h1>"); // "# Hello"
 
 ## Documentation
 
+The documentation and a browser playground are online at [markers.fkp.my.id](https://markers.fkp.my.id); the site's source is in [`website/`](website).
+
 - [Getting started](https://github.com/farhnkrnapratma/markers/blob/main/docs/01-getting-started/README.md): installation and a first conversion in Node.js, Bun, browsers and Rust
 - [Guides](https://github.com/farhnkrnapratma/markers/blob/main/docs/02-guides/README.md): converting pages for LLMs, choosing selectors, browsers and Workers, Rust, untrusted HTML
 - [Reference](https://github.com/farhnkrnapratma/markers/blob/main/docs/03-reference/README.md): the JavaScript API, every option with before and after, HTML elements, the Rust API, errors and limits

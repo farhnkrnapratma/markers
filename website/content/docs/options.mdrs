@@ -1,0 +1,33 @@
+---
+title: Options
+order: 2
+section: Guide
+description: Choose the Markdown style and the parts of the page to keep.
+---
+
+# Options
+
+| Option (Rust / JavaScript)               | Values                                                 | Default  |
+| ---------------------------------------- | ------------------------------------------------------ | -------- |
+| `heading_style` / `headingStyle`         | `atx` (`# Title`), `setext` (underlined)               | `atx`    |
+| `link_style` / `linkStyle`               | `inline`, `referenced`                                 | `inline` |
+| `code_fence` / `codeFence`               | `` ` ``, `~`                                           | `` ` ``  |
+| `bullet_marker` / `bulletMarker`         | `-`, `*`, `+`                                          | `-`      |
+| `base_url` / `baseUrl`                   | URL used to resolve relative links and images          | none     |
+| `exclude_selectors` / `excludeSelectors` | CSS selectors to drop                                  | none     |
+| `include_selectors` / `includeSelectors` | CSS selectors kept even if an exclude selector matches | none     |
+
+## Selectors
+
+Exclude selectors drop more of a page than the built-in list. Include selectors keep the parts you name even inside dropped ones, for example `includeSelectors: ["nav"]` keeps navigation, which is dropped by default.
+
+```ts
+convert(html, {
+  excludeSelectors: ["footer", ".cookie-banner"],
+  includeSelectors: ["nav.breadcrumbs"],
+});
+```
+
+## Output
+
+Markers writes GitHub Flavored Markdown: headings, lists, task lists, tables, blockquotes, code blocks, strikethrough, links and images, plus definition lists, `<details>`, figures and abbreviations.

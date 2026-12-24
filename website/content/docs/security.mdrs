@@ -1,0 +1,27 @@
+---
+title: Security
+order: 3
+section: Guide
+description: Convert untrusted pages safely.
+---
+
+# Security
+
+HTML from the web is untrusted. Markers reads it as data and writes plain Markdown text.
+
+## What is dropped
+
+- `<head>`, `<script>`, `<style>`, `<noscript>`, `<template>`, `<nav>`, `<svg>`, `<iframe>`, `<object>`, `<canvas>` and `<select>` are dropped with their content.
+- `javascript:` links are removed and their text is kept.
+
+## Limits
+
+Documents nested more than 5,000 levels deep are rejected instead of exhausting the stack.
+
+## Rendering the output
+
+The Markdown can still contain links and images that point anywhere. Render it with a Markdown renderer that sanitizes HTML, such as [MDRS](https://github.com/farhnkrnapratma/mdrs), before you show it in a page.
+
+## Reporting
+
+Report a security problem privately through [GitHub](https://github.com/farhnkrnapratma/markers/security/advisories/new). Do not open a public issue for it.
