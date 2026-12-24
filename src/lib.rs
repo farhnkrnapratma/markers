@@ -3,6 +3,7 @@ mod pipeline;
 mod text;
 
 mod handlers;
+mod kernel;
 
 #[cfg(any(feature = "napi", feature = "wasm"))]
 mod bindings;

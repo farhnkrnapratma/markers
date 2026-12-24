@@ -1,6 +1,7 @@
 use scraper::ElementRef;
 
 use crate::handlers::{RenderContext, TagHandler};
+use crate::text::escape::escape_html_attribute;
 
 pub struct AbbreviationHandler;
 
@@ -25,13 +26,6 @@ impl TagHandler for AbbreviationHandler {
             None => format!("<abbr>{}</abbr>", content),
         }
     }
-}
-
-fn escape_html_attribute(text: &str) -> String {
-    text.replace('&', "&amp;")
-        .replace('"', "&quot;")
-        .replace('<', "&lt;")
-        .replace('>', "&gt;")
 }
 
 #[cfg(test)]
