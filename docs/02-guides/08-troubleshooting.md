@@ -2,6 +2,10 @@
 
 Problems you are likely to hit, and how to fix them. Each heading is the symptom.
 
+## Prerequisites
+
+- markers installed ([Installation](../01-getting-started/01-installation.md)), and the guide for the build you use: Node.js, browser, Workers or Rust ([Guides](../README.md#guides)).
+
 ## Navigation or footers are in the output
 
 Only `<nav>` is dropped by default. Add the page's chrome to `excludeSelectors`, for example `["header", "footer", "aside", "[role=banner]"]` ([Choose selectors](02-choose-selectors.md)).

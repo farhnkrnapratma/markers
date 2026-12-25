@@ -2,6 +2,10 @@
 
 Why markers escapes so little, and why that is still safe.
 
+## Prerequisites
+
+- None to read this page. [HTML elements](../03-reference/03-html-elements.md) shows the escaped output for each element.
+
 ## The problem
 
 Text from a web page can contain characters that mean something in Markdown. `# Sale` at the start of a paragraph would become a heading; `[click](javascript:…)` would become a link. A converter has to stop that. The simple fix, a backslash before every punctuation character, makes the text hard to read: `snake\_case`, `5 \* 3`, `C:\\path`. That costs tokens and confuses readers, human or model.

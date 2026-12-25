@@ -2,6 +2,10 @@
 
 The public items of the `markers` crate. The full rustdoc is on [docs.rs/markers](https://docs.rs/markers).
 
+## Prerequisites
+
+- Rust 1.85 or newer, and the crate added with `cargo add markers@0.1.0-alpha.1` ([Installation](../01-getting-started/01-installation.md#rust)).
+
 ## Functions
 
 | Item | Returns | Description |

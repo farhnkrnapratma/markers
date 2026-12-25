@@ -7,7 +7,7 @@ Install markers for Node.js, Bun, browsers or Rust, and check that it works. Thi
 - **JavaScript:** Node.js 14 or newer, or Bun. Guides that fetch pages need Node.js 18, for the built-in `fetch`. A browser build needs a bundler that honours the `browser` export condition (Vite, webpack, esbuild, Bun).
 - **Rust:** Rust 1.85 or newer (the crate uses the 2024 edition).
 
-markers is an alpha, and its API may change before 1.0. Pin the exact version, as below.
+markers is an alpha, and its API may change from one release to the next. Pin the exact version, as below.
 
 ## Node.js and Bun
 

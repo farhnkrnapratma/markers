@@ -2,6 +2,10 @@
 
 How each HTML element converts. Every row is real `convert` output with the default options.
 
+## Prerequisites
+
+- None to read the table. To run a row yourself, install markers ([Installation](../01-getting-started/01-installation.md)) and call `convert` as in [Convert your first page](../01-getting-started/02-convert-your-first-page.md).
+
 ## Blocks
 
 | Element | HTML | Markdown |
