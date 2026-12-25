@@ -2,6 +2,10 @@
 
 Every conversion option, with its type, default and the output it produces. All examples are real `convert` output.
 
+## Prerequisites
+
+- markers installed ([Installation](../01-getting-started/01-installation.md)). Options are passed to `convert` in JavaScript ([JavaScript API](01-javascript-api.md)) or as `ConversionOptions` in Rust ([Rust API](04-rust-api.md)).
+
 | JavaScript | Rust | Values | Default |
 | --- | --- | --- | --- |
 | [`headingStyle`](#headingstyle) | `heading_style` | `"atx"`, `"setext"` | `"atx"` |

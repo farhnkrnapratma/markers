@@ -11,7 +11,7 @@ markers converts HTML to clean GitHub Flavored Markdown, for anyone who turns we
 
 [![CircleCI](https://dl.circleci.com/status-badge/img/circleci/stZqvYiNAK17m5zy7ERCb/5KDDkHQnUroSHKP957pxaW/tree/main.svg?style=svg)](https://dl.circleci.com/status-badge/redirect/circleci/stZqvYiNAK17m5zy7ERCb/5KDDkHQnUroSHKP957pxaW/tree/main) [![npm](https://img.shields.io/npm/v/@farhnkrnapratma/markers?label=npm)](https://www.npmjs.com/package/@farhnkrnapratma/markers) [![crates.io](https://img.shields.io/crates/v/markers?label=crates.io)](https://crates.io/crates/markers) ![License](https://img.shields.io/badge/license-MIT%20OR%20Apache--2.0-blue)
 
-> **Alpha.** The API may change before 1.0.0.
+> **Alpha.** The API may change from one release to the next.
 
 ## Example
 

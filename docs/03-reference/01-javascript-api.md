@@ -2,6 +2,10 @@
 
 Every export of the npm package, by entry point.
 
+## Prerequisites
+
+- markers installed for Node.js or Bun ([Installation](../01-getting-started/01-installation.md)). The browser and Workers entry points are set up in [Use markers in a browser](../02-guides/03-use-markers-in-a-browser.md) and [Use markers in Cloudflare Workers](../02-guides/04-use-markers-in-cloudflare-workers.md).
+
 ## Entry points
 
 | Import | Runs on |

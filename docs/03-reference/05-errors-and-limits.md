@@ -2,6 +2,10 @@
 
 What markers rejects, the exact messages, and its built-in limits.
 
+## Prerequisites
+
+- markers installed ([Installation](../01-getting-started/01-installation.md)). The examples run in Node.js or Bun.
+
 ## Errors
 
 Conversion itself never fails: any input, however broken, gives Markdown. Only invalid options are rejected, before anything is converted. This prints the error for each invalid option:

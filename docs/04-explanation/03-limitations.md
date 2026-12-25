@@ -2,6 +2,10 @@
 
 Known gaps in markers 0.1.0-alpha.1: constructs that convert differently from what you might expect, and content it does not convert at all.
 
+## Prerequisites
+
+- None to read this page. Each gap shows real output from markers 0.1.0-alpha.1.
+
 ## Emphasis around a single asterisk
 
 An `*` inside emphasis is not escaped when it is the only one in its text, so the emphasis closes early:

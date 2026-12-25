@@ -2,6 +2,10 @@
 
 What happens between the HTML you pass in and the Markdown you get back, and why it is done this way.
 
+## Prerequisites
+
+- None to read this page. It helps to have converted one page first ([Convert your first page](../01-getting-started/02-convert-your-first-page.md)).
+
 ## The pipeline
 
 Every conversion runs the same steps (`src/pipeline/`):
