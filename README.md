@@ -73,5 +73,6 @@ For Rust, run `cargo add markers@0.1.0-alpha.1`. [Installation](docs/01-getting-
 ## Contributing, security and license
 
 - Contributing: [`CONTRIBUTING.md`](CONTRIBUTING.md) explains how to build, test and submit changes.
+- Code of conduct: everyone taking part in this project follows the [Code of Conduct](CODE_OF_CONDUCT.md).
 - Security: report vulnerabilities as described in [`SECURITY.md`](SECURITY.md).
 - License: [MIT](LICENSE-MIT) or [Apache-2.0](LICENSE-APACHE), at your option.
