@@ -1,5 +1,7 @@
 # Contributing to markers
 
+Everyone taking part in this project follows the [Code of Conduct](CODE_OF_CONDUCT.md).
+
 ## Setup
 
 You need Rust (stable) and [Bun](https://bun.sh). `bun.lock` is the only lockfile.
