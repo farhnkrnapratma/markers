@@ -1,4 +1,4 @@
-//! Regression tests for the 0.1.0-alpha.6 conversion fixes.
+//! Regression tests for conversion fixes.
 
 use crate::{ConversionOptions, convert, convert_with_options};
 

@@ -21,9 +21,9 @@ The package loads a prebuilt native addon for your platform, installed as an opt
 
 | OS | Architectures |
 | --- | --- |
-| Linux | x64 and arm64 (glibc and musl), armv7, ppc64le, s390x, riscv64 |
+| Linux (glibc) | x64, arm64 |
 | macOS | arm64, x64 |
-| Windows | x64, arm64, ia32 |
+| Windows | x64, arm64 |
 
 In browsers and Workers, the same package loads WebAssembly instead ([Use markers in a browser](../02-guides/03-use-markers-in-a-browser.md)). TypeScript types are included.
 
@@ -65,6 +65,7 @@ This adds `markers = "0.1.0-alpha.1"` to your `Cargo.toml`. The crate has no req
 
 - **`Cannot find module '@farhnkrnapratma/markers'`:** run the check in the folder that contains `node_modules`, or install the package there.
 - **`Cannot find native binding`:** the optional dependency for your platform was not installed, for example because of `--omit=optional` or a lock file made on another OS. Reinstall without that flag, or use the WebAssembly build ([Use the WebAssembly build in Node.js](../02-guides/05-use-the-webassembly-build-in-nodejs.md)).
+- **`Cannot find native binding` on a platform that is not in the table**, such as Alpine Linux (musl) or 32-bit ARM: there is no native addon for it, and the package does not switch to WebAssembly by itself. Use the WebAssembly build in Node.js (same guide) or the Rust crate.
 
 ## Next steps
 

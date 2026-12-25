@@ -1,6 +1,6 @@
 {
   "name": "@farhnkrnapratma/markers",
-  "version": "0.1.0-alpha.6",
+  "version": "0.1.0-alpha.1",
   "description": "Convert HTML to clean GitHub Flavored Markdown for LLMs. Native addon for Node.js and Bun and WebAssembly for browsers, written in Rust.",
   "main": "index.js",
   "types": "index.d.ts",
@@ -55,17 +55,10 @@
     "targets": [
       "x86_64-unknown-linux-gnu",
       "aarch64-unknown-linux-gnu",
-      "x86_64-unknown-linux-musl",
-      "aarch64-unknown-linux-musl",
-      "armv7-unknown-linux-gnueabihf",
-      "powerpc64le-unknown-linux-gnu",
-      "s390x-unknown-linux-gnu",
-      "riscv64gc-unknown-linux-gnu",
       "x86_64-apple-darwin",
       "aarch64-apple-darwin",
       "x86_64-pc-windows-msvc",
-      "aarch64-pc-windows-msvc",
-      "i686-pc-windows-msvc"
+      "aarch64-pc-windows-msvc"
     ]
   },
   "engines": {
@@ -95,16 +88,6 @@
       "tests/**/*.test.js"
     ],
     "timeout": "3m"
-  },
-  "optionalDependencies": {
-    "@farhnkrnapratma/markers-darwin-arm64": "1.0.0-alpha1",
-    "@farhnkrnapratma/markers-darwin-x64": "1.0.0-alpha1",
-    "@farhnkrnapratma/markers-linux-arm64-gnu": "1.0.0-alpha1",
-    "@farhnkrnapratma/markers-linux-arm64-musl": "1.0.0-alpha1",
-    "@farhnkrnapratma/markers-linux-x64-gnu": "1.0.0-alpha1",
-    "@farhnkrnapratma/markers-linux-x64-musl": "1.0.0-alpha1",
-    "@farhnkrnapratma/markers-win32-arm64-msvc": "1.0.0-alpha1",
-    "@farhnkrnapratma/markers-win32-x64-msvc": "1.0.0-alpha1"
   },
   "packageManager": "bun@1.4.5",
   "publishConfig": {
